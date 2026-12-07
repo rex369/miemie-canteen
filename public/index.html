@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咩咩食堂 · 今天吃什么</title>
+  <meta name="description" content="咩咩食堂 - 精选茄子专区与家常菜谱，选好菜单一键提交。" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+  <!-- 毛玻璃导航栏 -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="咩咩食堂首页">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 3.5c0 2 1.6 3.5 3.5 3.5S11 5.5 11 3.5"/> 
+            <path d="M13 3.5c0 2 1.6 3.5 3.5 3.5S20 5.5 20 3.5"/>
+            <path d="M6 7c0 4 2 6 6 6s6-2 6-6"/>
+            <path d="M9.5 13c0 3-1.5 4-3.5 7M14.5 13c0 3 1.5 4 3.5 7"/>
+          </svg>
+        </span>
+        <span class="brand-name">咩咩食堂</span>
+      </a>
+      <div class="nav-links">
+        <a href="#eggplant">茄子专区</a>
+        <a href="#others">家常菜</a>
+        <a href="#how">怎么点菜</a>
+      </div>
+      <div class="nav-actions">
+        <a class="admin-link" href="/admin" title="统计后台">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>统计</span>
+        </a>
+        <button class="cart-btn" id="cartToggle" aria-label="查看菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="top">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="badge">每日好味 · 用心挑选</div>
+      <h1>今天，吃点什么好？</h1>
+      <p class="hero-sub">从一根茄子的百种做法，到记忆里的家常味。<br />挑几道喜欢的，交给咩咩食堂。</p>
+      <div class="hero-actions">
+        <a href="#eggplant" class="btn btn-primary">逛逛茄子专区</a>
+        <a href="#others" class="btn btn-ghost">看看家常菜</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><span class="stat-num" id="statRecipes">--</span><span class="stat-label">道精选菜谱</span></div>
+        <div class="stat-sep"></div>
+        <div class="stat"><span class="stat-num" id="statEggplant">--</span><span class="stat-label">种茄子做法</span></div>
+        <div class="stat-sep"></div>
+        <div class="stat"><span class="stat-num" id="statOrders">--</span><span class="stat-label">份菜单已提交</span></div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+    </div>
+  </header>
+
+  <main>
+    <!-- 茄子专区 -->
+    <section class="section eggplant-zone" id="eggplant">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="eyebrow eyebrow-purple">
+              <span class="eyebrow-dot"></span> 招牌专区
+            </div>
+            <h2>茄子的一百种可能</h2>
+            <p class="section-desc">软糯、吸味、百搭。精选 <span id="eggCountText">40</span> 道茄子做法，配有精美示意图，从经典川味到创意融合，总有一款让你多添一碗饭。</p>
+          </div>
+          <div class="zone-badge">
+            <span class="zone-badge-emoji">🍆</span>
+            <span>EGGPLANT<br />SPECIAL</span>
+          </div>
+        </div>
+
+        <!-- 筛选标签 -->
+        <div class="filter-bar" id="eggplantFilters">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="川菜">川菜</button>
+          <button class="chip" data-filter="家常">家常</button>
+          <button class="chip" data-filter="蒸菜">蒸菜</button>
+          <button class="chip" data-filter="凉菜">凉菜</button>
+          <button class="chip" data-filter="炸物">炸物</button>
+          <button class="chip" data-filter="下饭">下饭</button>
+        </div>
+
+        <div class="recipe-grid" id="eggplantGrid">
+          <div class="loading-state">正在上菜…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 家常菜 -->
+    <section class="section others-zone" id="others">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="eyebrow eyebrow-blue"><span class="eyebrow-dot"></span> 家常味道</div>
+            <h2>记忆里的那一口</h2>
+            <p class="section-desc">八大菜系的经典代表作，简单做法，在家也能复刻出熟悉的味道。</p>
+          </div>
+        </div>
+        <div class="filter-bar" id="otherFilters">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="川菜">川菜</button>
+          <button class="chip" data-filter="粤菜">粤菜</button>
+          <button class="chip" data-filter="浙菜">浙菜</button>
+          <button class="chip" data-filter="湘菜">湘菜</button>
+          <button class="chip" data-filter="鲁菜">鲁菜</button>
+          <button class="chip" data-filter="快手">快手</button>
+        </div>
+        <div class="recipe-grid recipe-grid-mini" id="otherGrid">
+          <div class="loading-state">正在上菜…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 怎么点菜 -->
+    <section class="section how-section" id="how">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow eyebrow-blue"><span class="eyebrow-dot"></span> 简单三步</div>
+          <h2>点菜，就这么简单</h2>
+        </div>
+        <div class="how-grid">
+          <div class="how-card">
+            <div class="how-num">01</div>
+            <div class="how-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            </div>
+            <h3>挑选菜品</h3>
+            <p>点击菜品卡片上的「加入菜单」，把喜欢的菜放进菜单篮。</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">02</div>
+            <div class="how-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+            </div>
+            <h3>填写信息</h3>
+            <p>给自己起个称呼，也可以留一句想说的话，然后提交。</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">03</div>
+            <div class="how-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </div>
+            <h3>一键提交</h3>
+            <p>菜单会保存在本地，你的每一次选择都会汇入统计后台。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon small">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5c0 2 1.6 3.5 3.5 3.5S11 5.5 11 3.5"/><path d="M13 3.5c0 2 1.6 3.5 3.5 3.5S20 5.5 20 3.5"/><path d="M6 7c0 4 2 6 6 6s6-2 6-6"/><path d="M9.5 13c0 3-1.5 4-3.5 7M14.5 13c0 3 1.5 4 3.5 7"/></svg>
+        </span>
+        <span>咩咩食堂</span>
+      </div>
+      <p>好好吃饭，是一件很治愈的事。</p>
+      <a href="/admin" class="footer-link">统计后台 →</a>
+    </div>
+  </footer>
+
+  <!-- 菜单篮抽屉 -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="我的菜单">
+    <div class="drawer-head">
+      <div>
+        <h3>我的菜单</h3>
+        <p id="drawerSub">还没选菜哦</p>
+      </div>
+      <button class="icon-btn" id="cartClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="cartBody">
+      <div class="empty-cart" id="emptyCart">
+        <div class="empty-illustration">🍽️</div>
+        <p>菜单还是空的</p>
+        <span>去挑几道喜欢的菜吧</span>
+        <button class="btn btn-ghost small" id="goPick">去逛逛</button>
+      </div>
+    </div>
+    <div class="drawer-foot" id="drawerFoot" style="display:none">
+      <form id="submitForm">
+        <label class="field">
+          <span>怎么称呼你</span>
+          <input type="text" id="dinerName" placeholder="例如：咩咩同学" maxlength="50" />
+        </label>
+        <label class="field">
+          <span>想说的话（选填）</span>
+          <input type="text" id="dinerNote" placeholder="今天想吃点开心的～" maxlength="200" />
+        </label>
+        <button type="submit" class="btn btn-primary block" id="submitBtn">
+          <span>提交菜单</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- 菜品详情弹窗 -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+  <div class="recipe-modal" id="recipeModal" role="dialog" aria-modal="true">
+    <button class="icon-btn modal-close" id="modalClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div id="modalContent"></div>
+  </div>
+
+  <!-- 浮动菜单按钮（移动端） -->
+  <button class="fab-cart" id="fabCart" aria-label="查看菜单">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    <span class="cart-count" id="fabCount">0</span>
+  </button>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>统计后台 · 咩咩食堂</title>
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5c0 2 1.6 3.5 3.5 3.5S11 5.5 11 3.5"/><path d="M13 3.5c0 2 1.6 3.5 3.5 3.5S20 5.5 20 3.5"/><path d="M6 7c0 4 2 6 6 6s6-2 6-6"/><path d="M9.5 13c0 3-1.5 4-3.5 7M14.5 13c0 3 1.5 4 3.5 7"/></svg>
+        </span>
+        <span class="brand-name">咩咩食堂</span>
+      </a>
+      <div class="nav-badge">统计后台</div>
+      <a class="back-link" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        返回前台
+      </a>
+    </div>
+  </nav>
+
+  <main class="wrap admin-main">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> DASHBOARD</div>
+        <h1>数据统计</h1>
+        <p>所有菜单选择与统计数据都保存在本地 <code>data/</code> 文件夹。</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost" id="refreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          刷新
+        </button>
+        <button class="btn btn-danger" id="resetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          清空数据
+        </button>
+      </div>
+    </div>
+
+    <!-- 概览卡片 -->
+    <div class="metrics" id="metrics">
+      <div class="metric-card">
+        <div class="metric-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <div class="metric-label">菜单提交总数</div>
+        <div class="metric-value" id="mSubmissions">0</div>
+        <div class="metric-foot">份菜单</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg></div>
+        <div class="metric-label">菜品被选总次数</div>
+        <div class="metric-value" id="mPicked">0</div>
+        <div class="metric-foot">道次</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <div class="metric-label">菜谱总数</div>
+        <div class="metric-value" id="mRecipes">0</div>
+        <div class="metric-foot">道菜谱</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div class="metric-label">茄子做法</div>
+        <div class="metric-value" id="mEggplant">0</div>
+        <div class="metric-foot">道专区菜</div>
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <!-- 热门菜品 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>热门菜品排行</h2>
+            <p>按被选次数排序</p>
+          </div>
+          <span class="panel-tag" id="topDishCount">Top 10</span>
+        </div>
+        <div class="panel-body" id="topDishes">
+          <div class="empty-panel">还没有数据，去前台点几道菜吧～</div>
+        </div>
+      </section>
+
+      <!-- 分类占比 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>分类占比</h2>
+            <p>茄子专区 vs 家常菜</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="donut-wrap">
+            <div class="donut" id="donut">
+              <div class="donut-inner">
+                <span class="donut-value" id="donutTotal">0</span>
+                <span class="donut-label">总选菜</span>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-dot purple"></span><div><strong>茄子专区</strong><span id="legendEgg">0 道</span></div></div>
+              <div class="legend-item"><span class="legend-dot blue"></span><div><strong>家常菜</strong><span id="legendOther">0 道</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="panel-grid">
+      <!-- 增加统计数据 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>增加统计数据</h2>
+            <p>补录线下选择或手动调整菜品热度</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <form id="adjustForm" class="adjust-form">
+            <label class="field">
+              <span>选择菜品</span>
+              <select id="adjustDish" required>
+                <option value="">请选择菜品…</option>
+              </select>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>增减数量</span>
+                <input type="number" id="adjustCount" value="1" min="-999" max="999" required />
+              </label>
+              <label class="field">
+                <span>说明（选填）</span>
+                <input type="text" id="adjustReason" placeholder="例如：线下补录" maxlength="100" />
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary block" id="adjustBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              增加统计
+            </button>
+          </form>
+          <div class="adjust-history" id="adjustHistory"></div>
+        </div>
+      </section>
+
+      <!-- 每日趋势 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>每日提交</h2>
+            <p>最近的菜单提交分布</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="daily-chart" id="dailyChart">
+            <div class="empty-panel">暂无数据</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 提交记录 -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>最近提交记录</h2>
+          <p>最新的菜单提交</p>
+        </div>
+        <span class="panel-tag" id="recordCount">0 条</span>
+      </div>
+      <div class="panel-body table-wrap">
+        <table class="record-table" id="recordTable">
+          <thead><tr><th>编号</th><th>称呼</th><th>菜品</th><th>数量</th><th>备注</th><th>时间</th></tr></thead>
+          <tbody id="recordBody">
+            <tr><td colspan="6" class="empty-cell">暂无提交记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="data-note">数据文件：<code>data/recipes.json</code> · <code>data/submissions.json</code> · <code>data/stats.json</code></p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>

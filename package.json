@@ -1,0 +1,13 @@
+{
+  "name": "miemie-canteen",
+  "version": "1.0.0",
+  "description": "咩咩食堂 - 苹果风格菜谱与点菜统计网站",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
