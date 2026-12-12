@@ -2,11 +2,8 @@
   "totalSubmissions": 0,
   "totalDishesPicked": 0,
   "dishPopularity": {},
-  "categoryPopularity": {
-    "eggplant": 0,
-    "other": 0
-  },
+  "categoryPopularity": { "eggplant": 0, "other": 0 },
   "dailyStats": {},
   "manualAdjustments": [],
-  "lastUpdated": "2026-12-07T00:35:12.731Z"
+  "lastUpdated": "2026-12-11T00:00:00.000Z"
 }

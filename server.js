@@ -14,6 +14,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const RECIPES_FILE = path.join(DATA_DIR, 'recipes.json');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
 const STATS_FILE = path.join(DATA_DIR, 'stats.json');
+const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
+const RATINGS_FILE = path.join(DATA_DIR, 'ratings.json');
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(PUBLIC_DIR));
@@ -69,6 +71,20 @@ function getRecipes() {
 }
 function getSubmissions() {
   return readJSON(SUBMISSIONS_FILE, []);
+}
+function getMessages() {
+  return readJSON(MESSAGES_FILE, []);
+}
+function getRatings() {
+  return readJSON(RATINGS_FILE, {});
+}
+// 汇总某道菜的评分：平均分 + 次数
+function ratingSummary(dishId) {
+  const all = getRatings();
+  const list = all[dishId] || [];
+  const count = list.length;
+  const average = count ? Math.round((list.reduce((s, x) => s + x.score, 0) / count) * 10) / 10 : 0;
+  return { count, average, myScore: 0 };
 }
 function getStats() {
   return readJSON(STATS_FILE, {
@@ -177,6 +193,83 @@ app.post('/api/submit', (req, res) => {
     .catch((err) => {
       console.error('提交失败:', err);
       res.status(500).json({ ok: false, error: '提交失败，请稍后重试' });
+    });
+});
+
+// 获取留言列表
+app.get('/api/messages', (req, res) => {
+  const limit = Math.min(parseInt(req.query.limit, 10) || 100, 500);
+  const messages = getMessages();
+  res.json({ ok: true, total: messages.length, messages: messages.slice(0, limit) });
+});
+
+// 提交留言
+app.post('/api/messages', (req, res) => {
+  const { name, content } = req.body || {};
+  const text = (content || '').toString().trim();
+  if (!text) return res.status(400).json({ ok: false, error: '留言内容不能为空' });
+  withWriteLock(() => {
+    const message = {
+      id: 'M' + Date.now().toString(36).toUpperCase(),
+      name: (name || '匿名食客').toString().trim().slice(0, 30) || '匿名食客',
+      content: text.slice(0, 300),
+      createdAt: new Date().toISOString()
+    };
+    const messages = getMessages();
+    messages.unshift(message);
+    if (messages.length > 1000) messages.length = 1000;
+    writeJSON(MESSAGES_FILE, messages);
+    return message;
+  })
+    .then((message) => res.json({ ok: true, message }))
+    .catch((err) => {
+      console.error('留言失败:', err);
+      res.status(500).json({ ok: false, error: '留言失败，请稍后重试' });
+    });
+});
+
+// 获取全部评分汇总：{ dishId: { count, average } }
+app.get('/api/ratings', (req, res) => {
+  const all = getRatings();
+  const summary = {};
+  Object.keys(all).forEach((id) => {
+    const list = all[id] || [];
+    if (list.length) summary[id] = {
+      count: list.length,
+      average: Math.round((list.reduce((s, x) => s + x.score, 0) / list.length) * 10) / 10
+    };
+  });
+  res.json({ ok: true, ratings: summary });
+});
+
+// 提交/修改评分：{ dishId, score(1-5), clientId }
+app.post('/api/ratings', (req, res) => {
+  const { dishId, score, clientId } = req.body || {};
+  const s = parseInt(score, 10);
+  if (!dishId || !Number.isFinite(s) || s < 1 || s > 5) {
+    return res.status(400).json({ ok: false, error: '评分必须是 1-5 星' });
+  }
+  const recipes = getRecipes();
+  if (!recipes.find((r) => r.id === dishId)) {
+    return res.status(404).json({ ok: false, error: '未找到该菜品' });
+  }
+  const cid = (clientId || 'anonymous').toString().slice(0, 80);
+  withWriteLock(() => {
+    const all = getRatings();
+    const list = all[dishId] || [];
+    const idx = list.findIndex((x) => x.clientId === cid);
+    if (idx >= 0) list[idx] = { clientId: cid, score: s, at: new Date().toISOString() };
+    else list.push({ clientId: cid, score: s, at: new Date().toISOString() });
+    all[dishId] = list;
+    writeJSON(RATINGS_FILE, all);
+    const count = list.length;
+    const average = Math.round((list.reduce((a, x) => a + x.score, 0) / count) * 10) / 10;
+    return { count, average, myScore: s };
+  })
+    .then((result) => res.json({ ok: true, ...result }))
+    .catch((err) => {
+      console.error('评分失败:', err);
+      res.status(500).json({ ok: false, error: '评分失败，请稍后重试' });
     });
 });
 
