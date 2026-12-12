@@ -1,0 +1,21 @@
+name = "miemie-canteen"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+compatibility_flags = ["nodejs_compat"]
+
+# 静态资源：public 目录下的 index.html / css / js / 图片
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# 动态数据存储（提交/评分/留言/统计）
+# 部署前需要在 Cloudflare 控制台创建一个 KV 命名空间，把 id 填到下面
+[[kv_namespaces]]
+binding = "DB"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# 后台口令：部署后用 `npx wrangler secret put ADMIN_PASSWORD` 设置，
+# 或在控制台 Worker → 设置 → 变量中添加同名环境变量。
+# [vars]
+# ADMIN_PASSWORD = "your-password-here"

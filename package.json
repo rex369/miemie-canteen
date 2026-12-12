@@ -1,0 +1,14 @@
+{
+  "name": "miemie-canteen-cloudflare",
+  "version": "1.0.0",
+  "description": "咩咩食堂 - Cloudflare Workers 部署版",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
