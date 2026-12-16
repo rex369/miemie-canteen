@@ -1,0 +1,10 @@
+name = "miemie-canteen"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-12"
+
+# 动态数据存储（提交/评分/留言/统计），与 Worker 版共用同一个 KV
+[[kv_namespaces]]
+binding = "DB"
+id = "dd7d64110e6d49f499fe91b36c904d7e"
+
+# 后台口令：双击「一键设置口令(Pages).bat」设置，不要写在代码里。
