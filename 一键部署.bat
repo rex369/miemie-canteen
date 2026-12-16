@@ -1,5 +1,6 @@
 @echo off
 cd /d "D:\WorkBuddy\2026-12-07-08-19-56\miemie-canteen-cloudflare"
+set NODE_USE_ENV_PROXY=1
 echo ============================================
 echo   Miemie Canteen - Deploy to Cloudflare
 echo ============================================
